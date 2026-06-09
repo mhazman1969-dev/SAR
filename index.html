@@ -340,6 +340,88 @@
         }
 
         /* ==========================================
+           ANIMATIONS (Hover on Service Cards)
+           ========================================== */
+        .service-card > * {
+            position: relative;
+            z-index: 2; /* Ensure text and icon stay above the animation */
+        }
+        
+        .anim-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: 0;
+        }
+        
+        .service-card:hover .anim-layer {
+            opacity: 1;
+        }
+
+        /* 1. Fire Animation (Oven/Microwave) */
+        #card-oven .anim-layer {
+            background: radial-gradient(circle at bottom, rgba(255, 69, 0, 0.15) 0%, transparent 70%);
+        }
+        #card-oven .anim-layer::before, #card-oven .anim-layer::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            background: #ff4500;
+            border-radius: 50% 0 50% 50%;
+            transform: rotate(-45deg);
+            filter: blur(8px);
+            animation: burn 1s infinite alternate;
+        }
+        #card-oven .anim-layer::before { left: 35%; width: 50px; height: 70px; background: #ff8c00; animation-delay: 0.1s; }
+        #card-oven .anim-layer::after { left: 55%; width: 35px; height: 50px; background: #ff4500; animation-delay: 0.3s; }
+        @keyframes burn {
+            0% { transform: rotate(-45deg) scale(0.8) translateY(5px); opacity: 0.5; }
+            100% { transform: rotate(-45deg) scale(1.1) translateY(-15px); opacity: 0.9; }
+        }
+
+        /* 2. Wind Animation (Fan) */
+        #card-fan .anim-layer::before, #card-fan .anim-layer::after, #card-fan .wind-line {
+            content: '';
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.6), transparent);
+            filter: blur(1px);
+            border-radius: 50%;
+            animation: blowWind 1.5s infinite linear;
+        }
+        #card-fan .anim-layer::before { top: 30%; width: 80px; left: -80px; animation-duration: 2.2s; }
+        #card-fan .anim-layer::after { top: 70%; width: 100px; left: -100px; animation-duration: 1.8s; animation-delay: 0.5s; }
+        #card-fan .wind-line { top: 50%; width: 150px; left: -150px; animation-duration: 1.4s; animation-delay: 0.2s; }
+        @keyframes blowWind {
+            0% { transform: translateX(0); opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateX(450px); opacity: 0; }
+        }
+
+        /* 3. Steam Animation (Iron Steamer) */
+        #card-iron .anim-layer::before, #card-iron .anim-layer::after, #card-iron .steam-cloud {
+            content: '';
+            position: absolute;
+            bottom: 20%;
+            background: rgba(220, 220, 220, 0.4);
+            border-radius: 50%;
+            filter: blur(12px);
+            animation: riseSteam 2.5s infinite ease-in;
+        }
+        #card-iron .anim-layer::before { left: 40%; width: 40px; height: 40px; animation-delay: 0s; }
+        #card-iron .anim-layer::after { left: 55%; width: 50px; height: 50px; animation-delay: 0.8s; }
+        #card-iron .steam-cloud { left: 45%; width: 45px; height: 45px; animation-delay: 1.5s; }
+        @keyframes riseSteam {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            50% { opacity: 0.7; }
+            100% { transform: translateY(-120px) scale(1.6); opacity: 0; }
+        }
+
+
+        /* ==========================================
            HOW IT WORKS & BENEFITS (Split Layout)
            ========================================== */
         .benefits-section {
@@ -391,6 +473,8 @@
             border-radius: 20px;
             overflow: hidden;
             box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            min-height: 400px;
+            background-color: var(--color-border);
         }
         
         .benefit-image-container::after {
@@ -403,21 +487,26 @@
             z-index: -1;
         }
 
-        .benefit-image {
+        /* Slider CSS */
+        .slider-container {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
             width: 100%;
             height: 100%;
-            object-fit: cover;
             border-radius: 20px;
-            background-color: var(--color-border); /* Placeholder background */
-            min-height: 400px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--color-text-muted);
-            text-align: center;
-            padding: 20px;
-            position: relative;
+            overflow: hidden;
             z-index: 1;
+            background-color: var(--color-black);
+        }
+        .slide-item {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            object-fit: cover;
+        }
+        .slide-item.active {
+            opacity: 1;
         }
 
         /* ==========================================
@@ -744,7 +833,6 @@
         /* Admin Dashboard Styles */
         .admin-tabs {
             display: flex;
-            gap: 10px;
             margin-bottom: 20px;
         }
         .admin-tabs button {
@@ -789,7 +877,7 @@
                 grid-template-columns: 1fr;
             }
             .contact-container { padding: 40px 20px; }
-            .benefit-image { min-height: 300px; }
+            .benefit-image-container { min-height: 300px; }
         }
 
         @media (max-width: 768px) {
@@ -851,7 +939,7 @@
         <div class="container">
             <div class="hero-content">
                 <h1>Peralatan Elektrik Rosak? Jangan Buang! Hantar kepada kami <span class="text-accent"> <br>Mudah & Jimat.</span></h1>
-                <p>Membaik pulih microwave, ketuhar, kipas dan iron steamer. Kami ambil barang dari pelanggan dan bawa pulang untuk dibaiki. Tanpa kos tersembunyi, siap dengan jaminan servis.</p>
+                <p>Membaik pulih microwave, ketuhar, kipas dan iron steamer. Kami ambil barang dari pelanggan dan bawa pulang untuk dibaiki. Tanpa kos tersembunyi, siap dengan jaminan servis. <strong class="text-accent" style="display:block; margin-top:15px; font-weight: 600;">Kami juga membeli barangan elektrik/elektronik rumah terpakai/rosak.</strong></p>
                 
                 <div class="hero-buttons">
                     <a href="#contact" class="btn btn-primary">Tempah Servis Sekarang</a>
@@ -886,7 +974,8 @@
 
             <div class="services-grid">
                 <!-- Service 1 -->
-                <div class="service-card">
+                <div class="service-card" id="card-oven">
+                    <div class="anim-layer"></div>
                     <div class="service-icon">
                         <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><path d="M22 10H2"></path><circle cx="12" cy="15" r="2"></circle></svg>
                     </div>
@@ -895,7 +984,8 @@
                 </div>
 
                 <!-- Service 2 -->
-                <div class="service-card">
+                <div class="service-card" id="card-fan">
+                    <div class="anim-layer"><div class="wind-line"></div></div>
                     <div class="service-icon">
                         <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/><circle cx="12" cy="12" r="3"/></svg>
                     </div>
@@ -904,7 +994,8 @@
                 </div>
 
                 <!-- Service 3 -->
-                <div class="service-card">
+                <div class="service-card" id="card-iron">
+                    <div class="anim-layer"><div class="steam-cloud"></div></div>
                     <div class="service-icon">
                         <svg viewBox="0 0 24 24"><path d="M4 14v-2c0-1.66 1.34-3 3-3h12a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H7c-1.66 0-3-1.34-3-3z"/><path d="M7 9V7c0-1.66 1.34-3 3-3h4c1.66 0 3 1.34 3 3v2"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
                     </div>
@@ -921,14 +1012,14 @@
             <div class="benefits-grid">
                 
                 <div class="benefit-image-container">
-                    <div class="benefit-image">
-                        <div style="text-align: center;">
-                            <svg style="width: 80px; height: 80px; stroke: var(--color-accent-blue); fill: none; stroke-width: 1; margin-bottom: 20px; display: inline-block; filter: drop-shadow(0 0 5px rgba(0,255,65,0.4));" viewBox="0 0 24 24">
+                    <div class="slider-container" id="benefitsSlider">
+                        <div class="slide-item active" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: var(--color-border); color: var(--color-text-muted); text-align: center; padding: 20px;">
+                            <svg style="width: 80px; height: 80px; stroke: var(--color-accent-blue); fill: none; stroke-width: 1; margin-bottom: 20px; filter: drop-shadow(0 0 5px rgba(0,255,65,0.4));" viewBox="0 0 24 24">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <polyline points="12 6 12 12 16 14"></polyline>
                             </svg>
                             <h3>[Imej Menyelenggara Microwave/Kipas]</h3>
-                            <p>Visual profesional membina keyakinan</p>
+                            <p>Memuat turun gambar litar...</p>
                         </div>
                     </div>
                 </div>
@@ -1151,7 +1242,8 @@
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                     <div class="admin-tabs" style="margin-bottom: 0;">
                         <button id="tabBookingsBtn" class="btn btn-primary" style="padding: 8px 15px; font-size: 0.9rem; border-radius: 8px 0 0 8px;">Tempahan Servis</button>
-                        <button id="tabSalesBtn" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem; border-radius: 0 8px 8px 0;">Urus Jualan</button>
+                        <button id="tabSalesBtn" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem; border-radius: 0;">Urus Jualan</button>
+                        <button id="tabSliderBtn" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem; border-radius: 0 8px 8px 0;">Urus Gambar</button>
                     </div>
                     <button id="adminLogoutBtn" class="btn btn-outline" style="padding: 6px 15px; font-size: 0.85rem; border-color: #ff4757; color: #ff4757;">Log Keluar</button>
                 </div>
@@ -1196,6 +1288,24 @@
                     <h5 style="margin-bottom: 10px;">Senarai Item Semasa</h5>
                     <div id="adminSalesList" style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
                         <p style="color: var(--color-text-muted);">Tiada barangan dijual buat masa ini.</p>
+                    </div>
+                </div>
+
+                <!-- VIEW URUS SLIDER GAMBAR -->
+                <div id="viewSliderSection" style="display: none;">
+                    <form id="addSliderForm" style="border: 1px solid var(--color-border); padding: 15px; border-radius: 8px; margin-bottom: 20px; background-color: rgba(0, 255, 65, 0.02);">
+                        <h5 style="margin-bottom: 15px; color: var(--color-accent-blue);">Tambah Gambar Slider Baharu</h5>
+                        
+                        <div class="form-group" style="margin-bottom: 15px;">
+                            <label style="font-size: 0.85rem; color: var(--color-text-muted); display: block; margin-bottom: 5px;">Pilih Gambar (Papar pada halaman Kelebihan)</label>
+                            <input type="file" id="sliderImageInput" class="form-control" accept="image/*" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 0.95rem; padding: 12px;">Muat Naik Gambar Litar</button>
+                    </form>
+
+                    <h5 style="margin-bottom: 10px;">Senarai Gambar Latar (Slider) Semasa</h5>
+                    <div id="adminSliderList" style="max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                        <p style="color: var(--color-text-muted);">Tiada gambar slider buat masa ini.</p>
                     </div>
                 </div>
 
@@ -1284,7 +1394,7 @@
                         img.src = e.target.result;
                         img.onload = () => {
                             const canvas = document.createElement('canvas');
-                            const MAX_WIDTH = 500; // Dikurangkan saiz bagi jimat pangkalan data litar
+                            const MAX_WIDTH = 500; // Saiz sesuai bagi jimat pangkalan data litar
                             let scaleSize = 1;
                             if (img.width > MAX_WIDTH) {
                                 scaleSize = MAX_WIDTH / img.width;
@@ -1357,6 +1467,54 @@
                 if (e.target === successModal) successModal.classList.remove('active');
             });
 
+
+            // --- LOGIK MUAT TURUN GAMBAR SLIDER (PUBLIC) ---
+            window.sliderInterval = null;
+            function loadPublicSliders() {
+                const slidersRef = collection(db, 'artifacts', appId, 'public', 'data', 'sliders');
+                
+                onSnapshot(slidersRef, (snapshot) => {
+                    const records = [];
+                    snapshot.forEach(doc => records.push({ id: doc.id, ...doc.data() }));
+
+                    records.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp)); // Susun ikut masa terawal
+
+                    const sliderContainer = document.getElementById('benefitsSlider');
+                    if (records.length === 0) {
+                        sliderContainer.innerHTML = `
+                            <div class="slide-item active" style="display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: var(--color-border); color: var(--color-text-muted); text-align: center; padding: 20px;">
+                                <svg style="width: 80px; height: 80px; stroke: var(--color-accent-blue); fill: none; stroke-width: 1; margin-bottom: 20px; filter: drop-shadow(0 0 5px rgba(0,255,65,0.4));" viewBox="0 0 24 24">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                                <h3>[Imej Menyelenggara Microwave/Kipas]</h3>
+                                <p>Ruangan Slider Kosong</p>
+                            </div>`;
+                        if(window.sliderInterval) clearInterval(window.sliderInterval);
+                        return;
+                    }
+
+                    sliderContainer.innerHTML = records.map((r, i) => `
+                        <img src="${r.image}" class="slide-item ${i === 0 ? 'active' : ''}" alt="Slider ${i+1}">
+                    `).join('');
+
+                    // Mula Auto-slide (5 saat) jika terdapat lebih daripada 1 gambar
+                    if(window.sliderInterval) clearInterval(window.sliderInterval);
+                    if(records.length > 1) {
+                        let currentSlide = 0;
+                        const slides = sliderContainer.querySelectorAll('.slide-item');
+                        window.sliderInterval = setInterval(() => {
+                            slides[currentSlide].classList.remove('active');
+                            currentSlide = (currentSlide + 1) % slides.length;
+                            slides[currentSlide].classList.add('active');
+                        }, 5000);
+                    }
+                }, (error) => {
+                    console.error("Ralat muat turun slider:", error);
+                });
+            }
+
+
             // --- LOGIK MUAT TURUN SENARAI JUALAN (PUBLIC) ---
             const publicSalesList = document.getElementById('publicSalesList');
 
@@ -1375,7 +1533,6 @@
                     }
 
                     publicSalesList.innerHTML = records.map((r, index) => {
-                        // Jana struktur galeri gambar
                         let mainImage = r.images && r.images.length > 0 ? r.images[0] : '';
                         let thumbHTML = '';
                         if (r.images && r.images.length > 1) {
@@ -1423,26 +1580,29 @@
             const adminLogoutBtn = document.getElementById('adminLogoutBtn');
             const bookingsList = document.getElementById('bookingsList');
             const adminSalesList = document.getElementById('adminSalesList');
+            const adminSliderList = document.getElementById('adminSliderList');
 
             // Tabs UI Setup
             const tabBookingsBtn = document.getElementById('tabBookingsBtn');
             const tabSalesBtn = document.getElementById('tabSalesBtn');
+            const tabSliderBtn = document.getElementById('tabSliderBtn');
+            
             const viewBookingsSection = document.getElementById('viewBookingsSection');
             const viewSalesSection = document.getElementById('viewSalesSection');
+            const viewSliderSection = document.getElementById('viewSliderSection');
 
-            tabBookingsBtn.addEventListener('click', () => {
-                tabBookingsBtn.classList.replace('btn-outline', 'btn-primary');
-                tabSalesBtn.classList.replace('btn-primary', 'btn-outline');
-                viewBookingsSection.style.display = 'block';
-                viewSalesSection.style.display = 'none';
-            });
+            function setActiveTab(activeBtn, activeSection) {
+                [tabBookingsBtn, tabSalesBtn, tabSliderBtn].forEach(btn => btn.classList.replace('btn-primary', 'btn-outline'));
+                activeBtn.classList.replace('btn-outline', 'btn-primary');
+                
+                [viewBookingsSection, viewSalesSection, viewSliderSection].forEach(sec => sec.style.display = 'none');
+                activeSection.style.display = 'block';
+            }
 
-            tabSalesBtn.addEventListener('click', () => {
-                tabSalesBtn.classList.replace('btn-outline', 'btn-primary');
-                tabBookingsBtn.classList.replace('btn-primary', 'btn-outline');
-                viewSalesSection.style.display = 'block';
-                viewBookingsSection.style.display = 'none';
-            });
+            tabBookingsBtn.addEventListener('click', () => setActiveTab(tabBookingsBtn, viewBookingsSection));
+            tabSalesBtn.addEventListener('click', () => setActiveTab(tabSalesBtn, viewSalesSection));
+            tabSliderBtn.addEventListener('click', () => setActiveTab(tabSliderBtn, viewSliderSection));
+
 
             adminLoginLink.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -1505,8 +1665,8 @@
                     adminSalesList.innerHTML = records.map(r => `
                         <div class="booking-item" style="display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <h5 style="color: #fff;">${r.name}</h5>
-                                <p style="font-size: 0.85rem;">RM${r.price} | ${r.class}</p>
+                                <h5 style="color: #fff; margin:0;">${r.name}</h5>
+                                <p style="font-size: 0.85rem; margin:0;">RM${r.price} | ${r.class}</p>
                             </div>
                             <button onclick="window.deleteSaleItem('${r.id}')" style="background: #ff4757; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Padam</button>
                         </div>
@@ -1515,13 +1675,56 @@
                 });
             }
 
-            // Fungsi Padam Jualan yang boleh dipanggil dari dalam HTML string
+            // Muat Data Slider (Untuk Admin Delete)
+            function loadAdminSlidersData() {
+                if (!currentUser || currentUser.isAnonymous) return;
+
+                const slidersRef = collection(db, 'artifacts', appId, 'public', 'data', 'sliders');
+                
+                onSnapshot(slidersRef, (snapshot) => {
+                    const records = [];
+                    snapshot.forEach(doc => records.push({ id: doc.id, ...doc.data() }));
+
+                    records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+                    if (records.length === 0) {
+                        adminSliderList.innerHTML = '<p style="color: var(--color-text-muted);">Tiada gambar slider buat masa ini.</p>';
+                        return;
+                    }
+
+                    adminSliderList.innerHTML = records.map((r, i) => `
+                        <div class="booking-item" style="display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; gap: 15px; align-items: center;">
+                                <img src="${r.image}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; border: 1px solid var(--color-border);">
+                                <div>
+                                    <h5 style="color: #fff; margin:0;">Gambar Slide ${i+1}</h5>
+                                    <p style="font-size: 0.8rem; margin:0;">Masuk pada: ${new Date(r.timestamp).toLocaleDateString('ms-MY')}</p>
+                                </div>
+                            </div>
+                            <button onclick="window.deleteSliderItem('${r.id}')" style="background: #ff4757; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Padam</button>
+                        </div>
+                    `).join('');
+
+                });
+            }
+
+            // Fungsi Padam Data secara Global
             window.deleteSaleItem = async (docId) => {
                 if(confirm("Adakah anda pasti untuk memadam item jualan ini?")) {
                     try {
                         await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sales', docId));
                     } catch (error) {
                         console.error("Gagal padam:", error);
+                    }
+                }
+            };
+
+            window.deleteSliderItem = async (docId) => {
+                if(confirm("Adakah anda pasti untuk memadam gambar slider ini?")) {
+                    try {
+                        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sliders', docId));
+                    } catch (error) {
+                        console.error("Gagal padam slider:", error);
                     }
                 }
             };
@@ -1563,7 +1766,6 @@
 
                     addSalesForm.reset();
                     
-                    // Gunakan success modal untuk memberitahu admin
                     successMessage.innerText = "Item jualan baharu telah berjaya dikemas kini ke dalam pangkalan data awam.";
                     successModal.classList.add('active');
 
@@ -1571,6 +1773,42 @@
                     console.error("Gagal muat naik jualan", error);
                     errLabel.innerText = "Ralat semasa muat naik. Sila cuba lagi.";
                     errLabel.style.display = 'block';
+                } finally {
+                    submitBtn.innerText = originalText;
+                    submitBtn.disabled = false;
+                }
+            });
+
+            // Tambah Gambar Slider Baharu
+            const addSliderForm = document.getElementById('addSliderForm');
+            addSliderForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fileInput = document.getElementById('sliderImageInput');
+                const submitBtn = addSliderForm.querySelector('button[type="submit"]');
+                
+                if(fileInput.files.length === 0) return;
+                
+                const originalText = submitBtn.innerText;
+                submitBtn.innerText = 'Menyalin ke Pangkalan Litar...';
+                submitBtn.disabled = true;
+
+                try {
+                    const b64 = await resizeAndConvertImage(fileInput.files[0]);
+
+                    const slidersRef = collection(db, 'artifacts', appId, 'public', 'data', 'sliders');
+                    await addDoc(slidersRef, {
+                        image: b64,
+                        timestamp: new Date().toISOString()
+                    });
+
+                    addSliderForm.reset();
+                    
+                    successMessage.innerText = "Gambar slider baharu berjaya ditambahkan ke halaman.";
+                    successModal.classList.add('active');
+
+                } catch (error) {
+                    console.error("Gagal muat naik slider", error);
+                    alert("Ralat Litar semasa muat naik slider. Sila cuba sebentar lagi.");
                 } finally {
                     submitBtn.innerText = originalText;
                     submitBtn.disabled = false;
@@ -1618,6 +1856,7 @@
                     adminDashboardSection.style.display = 'block';
                     loadBookingsData();
                     loadAdminSalesData();
+                    loadAdminSlidersData();
                 } else {
                     // Mod Pengguna Awam / Tidak Log Masuk
                     adminLoginSection.style.display = 'block';
@@ -1629,8 +1868,9 @@
                         unsubscribeBookings = null;
                     }
                     
-                    // Mesti muatkan jualan awam pada setiap masa jika anonymous user/pengguna awam
+                    // Muatkan data umum sepanjang masa (untuk Anonymous)
                     loadPublicSales();
+                    loadPublicSliders();
                 }
             });
 
